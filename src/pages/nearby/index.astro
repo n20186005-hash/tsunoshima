@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { nearbyBatch } from '../../data/nearby-batch';
 const places = [
   { slug: 'lighthouse', name: '角島灯台', detail: '島の西端に建つ御影石の灯台と旧官舎。' },
   { slug: 'cobalt-blue-beach', name: 'コバルトブルービーチ', detail: '学校横から歩く白砂と青い浅瀬。' },
@@ -15,6 +16,16 @@ const places = [
         <li class="rounded-3xl border border-black/5 bg-white p-5 shadow-soft">
           <a class="font-serif text-xl text-deep underline" href={`/nearby/${place.slug}/`}>{place.name}</a>
           <p class="mt-3 leading-relaxed text-ink-soft">{place.detail}</p>
+        </li>
+      ))}
+    </ul>
+    <h2 class="mt-12 font-serif text-2xl text-ink">本州側の立ち寄り先</h2>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-3">
+      {nearbyBatch.map((place) => (
+        <li class="rounded-3xl border border-black/5 bg-white p-5 shadow-soft">
+          <p class="text-sm text-ink-soft">{place.area}</p>
+          <a class="mt-2 inline-block font-serif text-xl text-deep underline" href={`/nearby/${place.slug}/`}>{place.name}</a>
+          <p class="mt-3 leading-relaxed text-ink-soft">{place.lead}</p>
         </li>
       ))}
     </ul>

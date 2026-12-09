@@ -1,0 +1,85 @@
+---
+import NearbyArrive from '../../../components/NearbyArrive.astro';
+import NearbyBasics from '../../../components/NearbyBasics.astro';
+import NearbyHeroInfo from '../../../components/NearbyHeroInfo.astro';
+import NearbyTips from '../../../components/NearbyTips.astro';
+import { practicalFaqs, type NearbySlug } from '../../../lib/nearby-practical';
+import NearbyAbout from '../../../components/NearbyAbout.astro';
+import { googleMapsSearch } from '../../../lib/nearby-map';
+import NearbyVisit from '../../../components/NearbyVisit.astro';
+import Base from '../../../layouts/Base.astro';
+import {faqSchema} from '../../../lib/schema';
+import editorial from '../../../data/nearby-editorial.json';
+import {nearbyBatch} from '../../../data/nearby-batch';
+export function getStaticPaths(){return nearbyBatch.map(place=>({params:{slug:place.slug},props:{place}}));}
+const {place:p}=Astro.props;
+const slug = p.slug as NearbySlug;
+const faqs = [
+  ...p.faq.map(([q, a]) => ({q, a})),
+  editorial[slug].faq,
+  ...practicalFaqs(slug),
+];
+const photoAlt = slug === 'omijima' ? '青海島自然研究路付近で望む北岸の海食景観' : `${p.name}の風景`;
+const crumbs=[{name:'ホーム',path:'/'},{name:'周辺の見どころ',path:'/nearby'},{name:p.name,path:`/nearby/${p.slug}`}];
+const schema={'@context':'https://schema.org','@type':'TouristAttraction',name:p.name,address:{'@type':'PostalAddress',addressLocality:p.address,addressRegion:'山口県',addressCountry:'JP'},url:`https://tsunoshima.org/nearby/${p.slug}`};
+const exactPoints: Record<string, string> = {
+  "ohama-beach": "34.3534200,130.8467606",
+  "taineiji": "34.328264537129,131.16288006306",
+  "niinohama-beach": "34.408853763577,131.11295873862",
+  "murata-museum": "34.369677,131.214977"
+};
+const mapLink = googleMapsSearch(`${p.name} ${p.address}`);
+const exactPoint = exactPoints[p.slug];
+---
+<Base
+  title={`${p.name}｜アクセスと見どころ`}
+  description={`${p.name}の見どころ、行き方と訪問前に役立つ情報。${p.lead}`}
+  image={p.image}
+  imageAlt={photoAlt}
+  breadcrumbs={crumbs}
+  schemas={[schema, faqSchema(faqs)]}
+>
+  <section class="mx-auto max-w-6xl px-4 pt-14 md:px-6">
+    <p class="text-xs font-bold tracking-widest text-shallow">{p.area}</p>
+    <h1 class="mt-2 font-serif text-3xl text-ink md:text-4xl">{p.name}</h1>
+    <p class="mt-4 max-w-2xl leading-relaxed text-ink-soft">{p.lead}</p>
+    <NearbyHeroInfo slug={slug} mapLink={mapLink} />
+    <figure class="mt-8">
+      <img src={p.image} width={p.width} height={p.height} alt={photoAlt} class="max-h-[34rem] w-full rounded-3xl object-cover" />
+      <figcaption class="mt-2 text-xs text-ink-soft">
+        {slug === 'omijima' && '青海島自然研究路付近で望む北岸の海食景観（表示時トリミング）。'}
+        写真：{p.author} / <a class="underline" href={p.credit}>写真出典</a> / <a class="underline" href={p.license}>{p.licenseName}</a>
+      </figcaption>
+    </figure>
+  </section>
+  <section class="mx-auto max-w-4xl px-4 py-12 md:px-6">
+    <h2 class="font-serif text-2xl text-ink">見どころ</h2>
+    <p class="mt-4 leading-loose text-ink-soft">{p.body}</p>
+    <NearbyTips slug={slug} />
+    <div class="mt-10"><NearbyAbout slug={slug} name={p.name} source={p.source} /></div>
+    <NearbyBasics slug={slug} name={p.name} address={p.address} source={p.source} />
+    <h2 class="mt-10 font-serif text-2xl text-ink">交通手段と入口</h2>
+    <p class="mt-4 leading-loose text-ink-soft">{p.access} 運行や利用条件は出発前に公式案内をご確認ください。</p>
+    <NearbyVisit slug={slug} care={p.care} />
+    <h2 id="visitor-reviews" class="mt-10 font-serif text-2xl text-ink">評価と口コミ</h2>
+    <p class="mt-3 leading-relaxed text-ink-soft">訪れた人の感想や評価は、<a class="text-deep underline" href={mapLink}>この場所の Google マップ</a>で見られます。</p>
+    <h2 class="mt-10 font-serif text-2xl text-ink">よくある質問</h2>
+    <dl class="mt-5 space-y-4">
+      {faqs.map((f) => (
+        <div class="rounded-2xl border border-deep/15 bg-white p-5">
+          <dt class="font-serif text-lg text-ink">{f.q}</dt>
+          <dd class="mt-2 leading-relaxed text-ink-soft">{f.a}</dd>
+        </div>
+      ))}
+    </dl>
+    <NearbyArrive name={p.name} address={p.address} mapLink={mapLink}>
+      {exactPoint && <p class="mt-3"><a class="text-deep underline" href={googleMapsSearch(exactPoint)}>観光案内の地図地点</a></p>}
+    </NearbyArrive>
+    <h2 class="mt-10 font-serif text-2xl text-ink">出典と周辺案内</h2>
+    <ul class="mt-4 space-y-2 text-deep underline">
+      <li><a href={p.source}>公式・観光案内：{p.name}</a></li>
+      <li><a href="/nearby">周辺の見どころ一覧</a></li>
+      <li><a href="/viewpoints">角島大橋の撮影スポット</a></li>
+    </ul>
+  </section>
+</Base>

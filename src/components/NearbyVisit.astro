@@ -3,6 +3,7 @@ import editorial from '../data/nearby-editorial.json';
 import experience from '../data/nearby-experience.json';
 import practical from '../data/nearby-practical.json';
 import { nearbyVisit } from '../data/nearby-visit';
+import { nearbyBatch } from '../data/nearby-batch';
 import { googleMapsSearch } from '../lib/nearby-map';
 import type { NearbySlug } from '../lib/nearby-practical';
 
@@ -15,19 +16,39 @@ const { slug, care } = Astro.props;
 const guide = editorial[slug];
 const plan = practical[slug];
 const [, notice, relatedSlug] = nearbyVisit[slug];
-const names = {
+const individualNames: Record<string, string> = {
   lighthouse: '角島灯台',
-  'cobalt-blue-beach': 'コバルトブルービーチ',
   'makizaki-park': '牧崎風の公園',
+  'cobalt-blue-beach': 'コバルトブルービーチ',
 };
-const relatedName = names[relatedSlug as NearbySlug];
-const surrounding = (Object.keys(names) as NearbySlug[])
+const relatedName = individualNames[relatedSlug] ?? nearbyBatch.find((place) => place.slug === relatedSlug)?.name;
+
+const stays = {
+  '島内・北浦': { text: '島内を朝から回る日は角島・豊北側を宿泊先の候補に。夜の食事や翌朝の出発時刻も決めておくと、橋を往復する回数を減らせます。', destination: '下関市豊北町 宿泊' },
+  '川棚・豊浦': { text: '豊浦の庭園や下関北部を巡り、夜に温泉も楽しむなら川棚温泉が候補です。鉄道を利用する日は川棚温泉駅と宿の間の移動手段も決めておきます。', destination: '下関市豊浦町 川棚温泉 宿泊' },
+  '油谷・長門': { text: '向津具半島の海岸を2日かけて回るなら油谷に近い宿を、鉄道移動も組み合わせるなら長門市駅周辺を起点に考えます。半島までの往復と夕食の場所を先に決めると動きやすくなります。', destination: '長門市油谷 宿泊' },
+  '仙崎・長門': { text: '仙崎の港から船や町歩きを組み合わせるなら仙崎周辺が便利です。列車の乗り継ぎを優先する場合は長門市駅周辺を候補にし、翌日の出発位置を基準に選びます。', destination: '長門市仙崎 宿泊' },
+  '豊田・川棚': { text: '豊田町で博物館や道の駅を巡る日は、翌日の行き先に合わせて豊田側か川棚温泉側を選びます。バス利用なら夕方の便と宿への移動を先に組みます。', destination: '下関市豊田町 宿泊' },
+  '美祢・秋吉台': { text: '台地を朝から歩きたいなら秋吉台周辺の宿、美祢駅を起点に動くなら駅周辺を候補にします。洞窟を複数訪ねる場合は、それぞれの受付までの移動も含めて宿を選びます。', destination: '美祢市 秋吉台 宿泊' },
+  '長門湯本': { text: '音信川沿いの散策と入浴を朝夕に分けるなら長門湯本温泉の宿が候補です。夕食付きの宿は到着時刻、素泊まりなら周辺の食事先を先に確認します。', destination: '長門市 長門湯本温泉 宿泊' },
+  '俵山': { text: '外湯と温泉街で過ごす時間を取りたいなら俵山温泉の宿へ。車を使わない場合は、路線の最終便や宿までの移動経路から宿泊場所を決めます。', destination: '長門市 俵山温泉 宿泊' },
+} as const;
+const stay = stays[plan.stay as keyof typeof stays];
+const regionalGuides = {
+  '島内・北浦': ['lighthouse', 'ohama-beach', 'houhoku-roadside-station', 'doi-anthropology-museum'],
+  '川棚・豊浦': ['kawatana-onsen', 'toyoura-flower-park', 'fukutoku-inari', 'kawatana-camphor'],
+  '油谷・長門': ['motonosumi-shrine', 'higashiushirobata-terraces', 'nagato-senjojiki', 'niinohama-beach'],
+  '仙崎・長門': ['senzakitchen', 'kaneko-misuzu-museum', 'omijima', 'murata-museum'],
+  '豊田・川棚': ['hotaru-kaido-station', 'toyota-firefly-museum', 'former-tonoi-post', 'kawatana-onsen'],
+  '美祢・秋吉台': ['akiyoshidai', 'akiyoshido-cave', 'kagekiyo-cave', 'beppu-benten-pond'],
+  '長門湯本': ['taineiji', 'nagato-yumoto-onsen', 'tawarayama-onsen', 'murata-museum'],
+  '俵山': ['tawarayama-onsen', 'chiyo-falls', 'nagato-yumoto-onsen', 'taineiji'],
+} as const;
+const surrounding = (slug in individualNames ? Object.keys(individualNames) : regionalGuides[plan.stay as keyof typeof regionalGuides])
   .filter((candidate) => candidate !== slug && candidate !== relatedSlug)
-  .map((candidate) => ({ slug: candidate, name: names[candidate] }));
-const stay = {
-  text: '島内を朝から回る日は角島・豊北側を宿泊先の候補に。夜の食事や翌朝の出発時刻も決めておくと、橋を往復する回数を減らせます。',
-  destination: '下関市豊北町 宿泊',
-};
+  .map((candidate) => ({ slug: candidate, name: individualNames[candidate] ?? nearbyBatch.find((place) => place.slug === candidate)?.name }))
+  .filter((place) => place.name);
+
 ---
 
 <h2 class="mt-10 font-serif text-2xl text-ink">現地で見つける魅力</h2>
