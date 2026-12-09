@@ -313,9 +313,7 @@ export function renderWeatherHTML(data: WeatherData): string {
     ? `<div class="mt-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
          <span class="font-bold">⚠️ 注意：</span>${a.risk.join(' ')}
        </div>`
-    : `<div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-700">
-         この予報の範囲では、ここでお伝えする注意点はありません。
-       </div>`;
+    : '';
 
   const base = `
     <div class="flex items-end gap-4">
