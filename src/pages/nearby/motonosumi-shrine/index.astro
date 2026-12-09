@@ -1,0 +1,47 @@
+---
+import NearbyArrive from '../../../components/NearbyArrive.astro';
+import NearbyBasics from '../../../components/NearbyBasics.astro';
+import NearbyHeroInfo from '../../../components/NearbyHeroInfo.astro';
+import NearbyTips from '../../../components/NearbyTips.astro';
+import { practicalFaqs } from '../../../lib/nearby-practical';
+import editorial from '../../../data/nearby-editorial.json';
+import NearbyAbout from '../../../components/NearbyAbout.astro';
+import { googleMapsSearch } from '../../../lib/nearby-map';
+import NearbyVisit from '../../../components/NearbyVisit.astro';
+import Base from '../../../layouts/Base.astro';
+import { faqSchema } from '../../../lib/schema';
+const mapLink = googleMapsSearch('元乃隅神社 長門市油谷津黄498');
+const crumbs=[{name:'ホーム',path:'/'},{name:'元乃隅神社',path:'/nearby/motonosumi-shrine'}];
+const faqs=[
+ {q:'元乃隅神社はどこにありますか？',a:'山口県長門市油谷津黄にあります。角島の島内ではなく、本州側の長門方面に位置します。'},
+ {q:'何が見どころですか？',a:'日本海に向かって並ぶ赤い鳥居と海岸の景色が、県観光案内で紹介されています。'},
+ {q:'鳥居をくぐれますか？',a:'長門市観光コンベンション協会の2026年11月25日更新の案内では、修繕工事中は鳥居をくぐれません。最新の状況をご確認ください。'},
+ {q:'公共交通ではどう行きますか？',a:'県観光案内ではJR長門古市駅または人丸駅からタクシーを案内しています。帰路も含めて事前に計画しましょう。'},
+ {q:'夜に撮影できますか？',a:'県観光案内は夜間の立ち入りと撮影を禁止しています。参拝時間と現地の案内を守ってください。'},
+ {q:'駐車場はありますか？',a:'県観光案内に神社近くの駐車場が掲載されています。利用条件と混雑状況は出発前に確認しましょう。'},
+  editorial['motonosumi-shrine'].faq,
+  ...practicalFaqs('motonosumi-shrine'),
+];
+const shrine={'@context':'https://schema.org','@type':'TouristAttraction',name:'元乃隅神社',address:{'@type':'PostalAddress',streetAddress:'油谷津黄498',addressLocality:'長門市',addressRegion:'山口県',addressCountry:'JP'},url:'https://tsunoshima.org/nearby/motonosumi-shrine'};
+---
+<Base title="元乃隅神社｜長門の海と赤い鳥居へのアクセス" description="山口県長門市の元乃隅神社へ。海に向かう鳥居、アクセス、参拝前に知りたい工事と立入の案内。" image="/images/motonosumi.jpg" imageAlt="長門市の元乃隅神社と海へ続く赤い鳥居" breadcrumbs={crumbs} schemas={[shrine,faqSchema(faqs)]}>
+<section class="mx-auto max-w-6xl px-4 pt-14 md:px-6"><p class="text-xs font-bold tracking-widest text-shallow">本州側・長門の立ち寄り先</p><h1 class="mt-2 font-serif text-3xl text-ink md:text-4xl">元乃隅神社</h1><p class="mt-4 max-w-2xl leading-relaxed text-ink-soft">角島から本州の海岸へ。長門の岬で、日本海に向かって並ぶ赤い鳥居の景色を訪ねます。</p>
+    <NearbyHeroInfo slug="motonosumi-shrine" mapLink={mapLink} />
+    <figure class="mt-8"><img src="/images/motonosumi.jpg" width="2816" height="2112" alt="長門市の元乃隅神社と海へ続く赤い鳥居" class="max-h-[34rem] w-full rounded-3xl object-cover" /><figcaption class="mt-2 text-xs text-ink-soft">写真：sk01 / <a class="underline" href="https://commons.wikimedia.org/wiki/File:%E5%85%83%E3%83%8E%E9%9A%85%E7%A8%B2%E6%88%90%E7%A5%9E%E7%A4%BE_-_panoramio.jpg">Wikimedia Commons</a> / <a class="underline" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></figcaption></figure></section>
+<section class="mx-auto max-w-4xl px-4 py-12 md:px-6">
+  <h2 class="font-serif text-2xl text-ink">海へ連なる鳥居</h2><p class="mt-4 leading-loose text-ink-soft">元乃隅神社は長門市油谷の海岸にあります。県観光案内によると、赤い鳥居が日本海に向かって並びます。長門市観光案内所YUKUTEが問い合わせ窓口として案内されています。</p><p class="mt-4 leading-loose text-ink-soft">長門市観光コンベンション協会の2026年11月25日更新の案内では、2026年12月から2027年2月は土日祝日を含め参拝可能ですが、修繕工事中は鳥居をくぐれません。2027年3月以降の参拝日は公式の参拝一覧をご覧ください。出発前に<a class="text-deep underline" href="https://nanavi.jp/news/32692/">最新の参拝・工事案内</a>を確認し、立入制限と現地の指示に従いましょう。夜間の立入・撮影は禁止されています。</p>
+    <NearbyTips slug="motonosumi-shrine" />
+    <div class="mt-10">
+      <NearbyAbout slug="motonosumi-shrine" name="元乃隅神社" source="https://nanavi.jp/news/32692/" />
+    </div>
+    <NearbyBasics slug="motonosumi-shrine" name="元乃隅神社" address="長門市油谷津黄498" source="https://nanavi.jp/news/32692/">
+      <p class="mt-3 leading-relaxed text-ink-soft">所在地：長門市油谷津黄498。訪問前に<a class="text-deep underline" href="https://nanavi.jp/news/32692/">公式・観光案内</a>をご確認ください。</p>
+    </NearbyBasics>
+    <h2 class="mt-10 font-serif text-2xl text-ink">交通手段と入口</h2>
+    <p class="mt-4 leading-loose text-ink-soft">車では角島大橋を渡って本州側へ戻り、長門方面へ。県観光案内はJR長門古市駅または人丸駅からのタクシーを案内しています。駐車場の条件、帰路と道路状況を事前に確認してください。</p><p class="mt-3"><a class="text-deep underline" href={mapLink}>Google マップで開く</a></p>
+    <NearbyVisit slug="motonosumi-shrine" />
+    <h2 id="visitor-reviews" class="mt-10 font-serif text-2xl text-ink">評価と口コミ</h2>
+    <p class="mt-3 leading-relaxed text-ink-soft">訪れた人の感想は、<a class="text-deep underline" href={mapLink}>この場所の Google マップ</a>で確認できます。</p>
+    <h2 class="mt-10 font-serif text-2xl text-ink">よくある質問</h2><dl class="mt-5 space-y-4">{faqs.map(f=><div class="rounded-2xl border border-deep/15 bg-white p-5"><dt class="font-serif text-lg text-ink">{f.q}</dt><dd class="mt-2 leading-relaxed text-ink-soft">{f.a}</dd></div>)}</dl><NearbyArrive name="元乃隅神社" address="長門市油谷津黄498" mapLink={mapLink} />
+    <h2 class="mt-10 font-serif text-2xl text-ink">出典と周辺案内</h2><ul class="mt-4 space-y-2 text-deep underline"><li><a href="https://yamaguchi-tourism.jp/spot/detail_17060.html">山口県観光：元乃隅神社</a></li><li><a href="/viewpoints">角島大橋の撮影スポット</a></li><li><a href="/nearby/fukutoku-inari">本州側の福徳稲荷神社</a></li></ul></section>
+</Base>

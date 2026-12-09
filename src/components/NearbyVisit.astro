@@ -20,6 +20,8 @@ const individualNames: Record<string, string> = {
   lighthouse: '角島灯台',
   'makizaki-park': '牧崎風の公園',
   'cobalt-blue-beach': 'コバルトブルービーチ',
+  'fukutoku-inari': '福徳稲荷神社',
+  'motonosumi-shrine': '元乃隅神社',
 };
 const relatedName = individualNames[relatedSlug] ?? nearbyBatch.find((place) => place.slug === relatedSlug)?.name;
 
@@ -44,7 +46,7 @@ const regionalGuides = {
   '長門湯本': ['taineiji', 'nagato-yumoto-onsen', 'tawarayama-onsen', 'murata-museum'],
   '俵山': ['tawarayama-onsen', 'chiyo-falls', 'nagato-yumoto-onsen', 'taineiji'],
 } as const;
-const surrounding = (slug in individualNames ? Object.keys(individualNames) : regionalGuides[plan.stay as keyof typeof regionalGuides])
+const surrounding = (['lighthouse', 'cobalt-blue-beach', 'makizaki-park'].includes(slug) ? ['lighthouse', 'cobalt-blue-beach', 'makizaki-park'] : regionalGuides[plan.stay as keyof typeof regionalGuides])
   .filter((candidate) => candidate !== slug && candidate !== relatedSlug)
   .map((candidate) => ({ slug: candidate, name: individualNames[candidate] ?? nearbyBatch.find((place) => place.slug === candidate)?.name }))
   .filter((place) => place.name);
