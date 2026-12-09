@@ -27,13 +27,16 @@ try {
 
   <p class="mt-3 text-xs text-ink-soft">
     山口県下関市・角島付近の予報。外出の直前は、気象庁などの公式発表もあわせてご確認ください。
+    角島大橋の通行規制は
+    <a class="text-deep underline" href="https://www.roadinfo.pref.yamaguchi.lg.jp/">山口県の道路情報</a>
+    で確認できます。
   </p>
 </div>
 
 <script>
   import { fetchWeather, renderWeatherHTML, type WeatherData } from '../lib/weather';
 
-  const CACHE_KEY = 'tsunoshima:weather:v1';
+  const CACHE_KEY = 'tsunoshima:weather:v2';
   const CACHE_MS = 30 * 60 * 1000; // 30 分キャッシュ
 
   function paint(data: WeatherData) {

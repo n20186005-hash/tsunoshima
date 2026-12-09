@@ -10,7 +10,7 @@ const ENDPOINT =
   `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LNG}` +
   `&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,uv_index,is_day` +
   `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset` +
-  `&timezone=Asia%2FTokyo&forecast_days=7`;
+  `&timezone=Asia%2FTokyo&wind_speed_unit=ms&forecast_days=7`;
 
 // 海のデータ（波の高さ・海水温）— 海岸の角島向けの安全目安に使う
 // 注意：波高は daily、海水温は current の変数名（Marine API 仕様）
@@ -25,7 +25,7 @@ export interface WeatherNow {
   apparent: number;
   humidity: number;
   precip: number;
-  wind: number;
+  wind: number; // m/s（丸める前の値）
   uv: number;
   code: number;
   isDay: boolean;
@@ -185,23 +185,12 @@ export function advise(d: WeatherData): Advice {
     items.push('厚手の上着、マフラー');
   }
   // 風
-  if (windLevel >= 7) {
-    risk.push('風が強いので、看板や海辺の岩場から離れて。');
-    play.push('海上の屋外プログラムは中止の可能性大。角島大橋の上も横風に注意。');
+  if (windLevel >= 6) {
+    risk.push('風が強いため、海辺の岩場や風を遮るもののない場所での長時間の滞在は控えましょう。');
+    play.push('屋内の施設を優先し、遊覧船の運航は事業者の案内で確認しましょう。');
   } else if (windLevel >= 5) {
-    out.push('風がやや強い。');
-    play.push('海の遊覧船や屋外のアトラクションが運休の可能性。');
-    items.push('帽子は飛ばされやすいので、ゆったりした服は避えて');
-  }
-  // 晴 / 曇
-  if (isSunny) {
-    out.push('天気が良く、屋外にぴったり。');
-    play.push('朝焼け・夕焼けの景色におすすめ。');
-    items.push('日焼け止め');
-  }
-  if (isCloudy) {
-    out.push('光が柔らかく、撮影に良い日。');
-    play.push('日差しがなく、長時間の屋外散歩に向いています。');
+    out.push('風がやや強いです。風を避けられる場所を選びましょう。');
+    items.push('風を通しにくい上着');
   }
   // 霧
   if (isFog) {
@@ -219,13 +208,34 @@ export function advise(d: WeatherData): Advice {
     }
   }
 
-  // すべて空なら、穏やかな日としてのんびり案内
-  if (out.length === 0 && play.length === 0 && items.length === 0) {
+  const suitableForOutdoor = risk.length === 0 && windLevel < 5 && pop < 60
+    && today.tmax < 32 && (d.marine?.waveMax ?? 0) < 1.5;
+  if (suitableForOutdoor && isSunny) {
+    out.push('天気が良く、屋外にぴったり。');
+    play.push('朝焼け・夕焼けの景色におすすめ。');
+    items.push('日焼け止め');
+  }
+  if (suitableForOutdoor && isCloudy) {
+    out.push('光が柔らかく、撮影に良い日。');
+    play.push('風や足元の状況を見ながら散策を楽しめます。');
+  }
+
+  // 注意点や助言がないときだけ、穏やかな日の案内を出す。
+  if (!risk.length && !out.length && !play.length && !items.length) {
     out.push('特に気になる点はありません。いつもの服装で大丈夫です。');
     play.push('のんびり過ごせる一日です。');
   }
 
   return { outgoing: out, playing: play, items, risk };
+}
+
+function windMetersPerSecond(value: unknown, unit: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    throw new Error('invalid weather wind speed');
+  }
+  if (unit === 'm/s') return value;
+  if (unit === 'km/h') return value / 3.6;
+  throw new Error('unrecognized weather wind speed unit');
 }
 
 export async function fetchWeather(): Promise<WeatherData> {
@@ -237,6 +247,10 @@ export async function fetchWeather(): Promise<WeatherData> {
   const j = (await wRes.value.json()) as any;
   const c = j.current;
   const d = j.daily;
+  const wind = windMetersPerSecond(c?.wind_speed_10m, j.current_units?.wind_speed_10m);
+  if (!Array.isArray(d?.time) || !d.time.length) {
+    throw new Error('missing daily weather');
+  }
   const days: WeatherDay[] = d.time.map((date: string, i: number) => ({
     date,
     code: d.weather_code[i],
@@ -267,7 +281,7 @@ export async function fetchWeather(): Promise<WeatherData> {
       apparent: Math.round(c.apparent_temperature),
       humidity: c.relative_humidity_2m,
       precip: c.precipitation,
-      wind: Math.round(c.wind_speed_10m),
+      wind,
       uv: Math.round(c.uv_index ?? 0),
       code: c.weather_code,
       isDay: c.is_day === 1,
@@ -289,6 +303,7 @@ function dayLabel(date: string, i: number): string {
 
 // サーバー・クライアント両方で使う描画（ブラウザ専用 API は使わない）。
 export function renderWeatherHTML(data: WeatherData): string {
+  const wind = windMetersPerSecond(data.now.wind, 'm/s');
   const a = advise(data);
   const now = data.now;
   const cur = wmo(now.code);
@@ -299,7 +314,7 @@ export function renderWeatherHTML(data: WeatherData): string {
          <span class="font-bold">⚠️ 注意：</span>${a.risk.join(' ')}
        </div>`
     : `<div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-700">
-         ✓ 特記すべき気象注意情報はありません（最新は気象庁の発表もあわせて）
+         この予報の範囲では、ここでお伝えする注意点はありません。
        </div>`;
 
   const base = `
@@ -312,7 +327,7 @@ export function renderWeatherHTML(data: WeatherData): string {
       <div class="ml-auto text-right text-xs text-ink-soft">
         <div>体感 ${now.apparent}°</div>
         <div>湿度 ${now.humidity}%</div>
-        <div>風 ${now.wind} m/s</div>
+        <div>風 ${wind.toFixed(1)} m/s</div>
         ${now.uv ? `<div>紫外線 ${now.uv}</div>` : ''}
       </div>
     </div>
