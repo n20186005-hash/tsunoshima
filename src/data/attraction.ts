@@ -48,11 +48,11 @@ export const attraction = {
     source: 'Google Maps',
     syncedAt: '2026 年 10 月',
     // 評価表示のすぐ下の小字（末尾のフレーズが Google マップへのリンク）
-    inlineNote: '评分与评价数同步自谷歌地图（Google Maps）用户评价 · 2026 年 10 月 · ',
-    inlineNoteLink: '点击查看谷歌地图全部评价↗',
+    inlineNote: 'Google マップの評価と件数（2026年10月時点） · ',
+    inlineNoteLink: 'Google マップで口コミを読む ↗',
     // 評価ブロックの出所説明
-    sourceNote: '同步自 Google 地图用户评价，同步时间 2026 年 10 月；版权归原作者与 Google 地图所有',
+    sourceNote: '出典：Google マップの利用者評価（2026年10月）。著作権は各投稿者・Google マップに帰属します。',
     // ボタン文言
-    buttonLabel: '在谷歌地图查看全部评价',
+    buttonLabel: 'Google マップで評価と口コミを見る',
   },
 } as const;

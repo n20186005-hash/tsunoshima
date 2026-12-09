@@ -11,6 +11,7 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   breadcrumbs?: { name: string; path: string }[];
   schemas?: unknown[];
   wide?: boolean;
@@ -20,6 +21,7 @@ const {
   title,
   description = site.description,
   image = site.ogImage,
+  imageAlt = `${attraction.jpName}（${attraction.cityJp}）`,
   breadcrumbs,
   schemas = [],
   wide = false,
@@ -32,7 +34,6 @@ const pageTitle = title
   : site.seoName;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const ogUrl = new URL(image, site.url).href;
-const ogImageAlt = `${attraction.fullName} in ${attraction.city}, ${attraction.country}`;
 
 const jsonLd = [
   placeSchema,
@@ -55,7 +56,7 @@ const jsonLd = [
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogUrl} />
-    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={site.locale} />
     <meta name="twitter:card" content="summary_large_image" />

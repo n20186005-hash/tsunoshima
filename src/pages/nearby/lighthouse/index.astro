@@ -1,0 +1,67 @@
+---
+import NearbyArrive from '../../../components/NearbyArrive.astro';
+import NearbyBasics from '../../../components/NearbyBasics.astro';
+import NearbyHeroInfo from '../../../components/NearbyHeroInfo.astro';
+import NearbyTips from '../../../components/NearbyTips.astro';
+import { practicalFaqs } from '../../../lib/nearby-practical';
+import editorial from '../../../data/nearby-editorial.json';
+import NearbyAbout from '../../../components/NearbyAbout.astro';
+import { googleMapsSearch } from '../../../lib/nearby-map';
+import NearbyVisit from '../../../components/NearbyVisit.astro';
+import Base from '../../../layouts/Base.astro';
+import { faqSchema } from '../../../lib/schema';
+const mapLink = googleMapsSearch('角島灯台 下関市豊北町角島2343-1');
+const crumbs = [{ name: 'ホーム', path: '/' }, { name: '角島灯台', path: '/nearby/lighthouse' }];
+const faqs = [
+  { q: '角島灯台はどこにありますか？', a: '角島の西端、山口県下関市豊北町角島にあります。本州側の角島展望台からは、角島大橋を渡って島内へ向かいます。' },
+  { q: '灯台に登れますか？', a: '燈光会が参観を実施しています。階段を使うため、参観条件や当日の状況を公式案内で確認してください。' },
+  { q: '公共交通で行けますか？', a: 'JR山陰本線の特牛駅からブルーライン交通のバスで「灯台公園前」へ。そこから徒歩で向かえます。運行時刻は事前に確認してください。' },
+  { q: '灯台はいつ点灯しましたか？', a: '海上保安庁によると、初点灯は1876年3月1日です。' },
+  { q: '灯台の特徴は何ですか？', a: '花崗岩を使った円形の石造灯台で、国の重要文化財に指定されています。' },
+  { q: '灯台の周りでは何が見られますか？', a: '市が整備した灯台公園を散策できます。旧退息所を利用した灯台記念館もあります。' },
+  editorial['lighthouse'].faq,
+  ...practicalFaqs('lighthouse'),
+];
+const lighthouse = { '@context': 'https://schema.org', '@type': 'TouristAttraction', name: '角島灯台', description: '山口県下関市の角島西端に建つ石造灯台', address: { '@type': 'PostalAddress', addressLocality: '下関市豊北町角島', addressRegion: '山口県', addressCountry: 'JP' }, url: 'https://tsunoshima.org/nearby/lighthouse' };
+---
+<Base title="角島灯台｜アクセスと参観の見どころ" description="角島の西端に立つ石造りの角島灯台へ。灯台公園、アクセス、参観前に役立つ情報を紹介します。" image="/images/lighthouse.jpg" imageAlt="角島の西端に建つ石造りの角島灯台" breadcrumbs={crumbs} schemas={[lighthouse, faqSchema(faqs)]}>
+  <section class="mx-auto max-w-6xl px-4 pt-14 md:px-6">
+    <p class="text-xs font-bold tracking-widest text-shallow">角島の立ち寄り先</p>
+    <h1 class="mt-2 font-serif text-3xl text-ink md:text-4xl">角島灯台</h1>
+    <p class="mt-4 max-w-2xl leading-relaxed text-ink-soft">橋を渡って島の西端へ。花崗岩の灯台と海を眺め、灯台公園を歩くひととき。</p>
+
+    <NearbyHeroInfo slug="lighthouse" mapLink={mapLink} />
+    <figure class="mt-8"><img src="/images/lighthouse.jpg" width="1920" height="2880" alt="角島の西端に建つ石造りの角島灯台" class="max-h-[34rem] w-full rounded-3xl object-cover" /><figcaption class="mt-2 text-xs text-ink-soft">写真：藤谷良秀 / <a class="underline" href="https://commons.wikimedia.org/wiki/File:Tsunoshima_light_house_2012.jpg">Wikimedia Commons</a> / <a class="underline" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></figcaption></figure>
+  </section>
+  <section class="mx-auto max-w-4xl px-4 py-12 md:px-6">
+  <h2 class="font-serif text-2xl text-ink">海を照らし続ける石造灯台</h2>
+    <p class="mt-4 leading-loose text-ink-soft">1876年に初点灯した角島灯台は、島の西端に立つ国の重要文化財です。海上保安庁の灯台で、参観は公益社団法人燈光会が実施しています。周辺の灯台公園は下関市が整備しました。</p>
+    <p class="mt-4 leading-loose text-ink-soft">灯台の石の質感を間近に見て、旧退息所を利用した灯台記念館や公園も合わせて歩けます。参観の条件、時間や寄付金は<a class="text-deep underline" href="https://www.tokokai.org/tourlight/tourlight11/">燈光会の案内</a>をご覧ください。</p>
+    <NearbyTips slug="lighthouse" />
+    <div class="mt-10">
+      <NearbyAbout slug="lighthouse" name="角島灯台" source="https://www.tokokai.org/tourlight/tourlight11/" />
+    </div>
+    <NearbyBasics slug="lighthouse" name="角島灯台" address="下関市豊北町角島2343-1" source="https://www.tokokai.org/tourlight/tourlight11/">
+      <p class="mt-3 leading-relaxed text-ink-soft">所在地：下関市豊北町角島。訪問前に<a class="text-deep underline" href="https://www.tokokai.org/tourlight/tourlight11/">公式・観光案内</a>をご確認ください。</p>
+    </NearbyBasics>
+    <h2 class="mt-10 font-serif text-2xl text-ink">交通手段と入口</h2>
+    <p class="mt-4 leading-loose text-ink-soft">車では角島大橋を渡って島の西端へ。公共交通ではJR特牛駅から「灯台公園前」行きの経路を調べ、バス停から歩きます。便や乗り継ぎは事前に確認しましょう。強風や荒天時は橋の通行情報にも注意してください。</p>
+
+    <p class="mt-3"><a class="text-deep underline" href={mapLink}>Google マップで角島灯台を開く</a></p>
+    <NearbyVisit slug="lighthouse" />
+    <h2 id="visitor-reviews" class="mt-10 font-serif text-2xl text-ink">評価と口コミ</h2>
+    <p class="mt-3 leading-relaxed text-ink-soft">訪れた人の感想は、<a class="text-deep underline" href={mapLink}>この場所の Google マップ</a>で確認できます。</p>
+    <section aria-labelledby="lighthouse-photos" class="mt-10">
+      <h2 id="lighthouse-photos" class="font-serif text-2xl text-ink">角島灯台の写真</h2>
+      <div class="mt-4 grid gap-5 sm:grid-cols-2">
+        <figure><img src="/images/lighthouse-winter.jpg" width="1920" height="1440" alt="水仙の花と冬の角島灯台" loading="lazy" class="h-64 w-full rounded-2xl object-cover" /><figcaption class="mt-2 text-xs text-ink-soft">水仙の花と冬の角島灯台 ／ nanamori ／ <a class="underline" href="https://commons.wikimedia.org/wiki/File:Lighthouse_and_Narcissuses_%E8%A7%92%E5%B3%B6%E7%81%AF%E5%8F%B0%E3%81%A8%E3%82%B9%E3%82%A4%E3%82%BB%E3%83%B3%E3%81%AE%E8%8A%B1_-_panoramio.jpg">写真出典</a> ／ <a class="underline" href="https://creativecommons.org/licenses/by/3.0">CC BY 3.0</a></figcaption></figure>
+        <figure><img src="/images/lighthouse2.jpg" width="1920" height="2560" alt="青空にそびえる角島灯台" loading="lazy" class="h-64 w-full rounded-2xl object-cover" /><figcaption class="mt-2 text-xs text-ink-soft">青空にそびえる角島灯台 ／ ハポニアラ ／ <a class="underline" href="https://commons.wikimedia.org/wiki/File:%E8%A7%92%E5%B3%B6%E3%81%AE%E7%81%AF%E5%8F%B0.jpg">写真出典</a> ／ <a class="underline" href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a></figcaption></figure>
+      </div>
+    </section>
+    <h2 class="mt-10 font-serif text-2xl text-ink">よくある質問</h2>
+    <dl class="mt-5 space-y-4">{faqs.map(f => <div class="rounded-2xl border border-deep/15 bg-white p-5"><dt class="font-serif text-lg text-ink">{f.q}</dt><dd class="mt-2 leading-relaxed text-ink-soft">{f.a}</dd></div>)}</dl>
+    <NearbyArrive name="角島灯台" address="下関市豊北町角島2343-1" mapLink={mapLink} />
+    <h2 class="mt-10 font-serif text-2xl text-ink">出典と周辺案内</h2>
+    <ul class="mt-4 space-y-2 text-deep underline"><li><a href="https://www.kaiho.mlit.go.jp/soshiki/koutsuu/toudai/oasis/7-tsunoshima.html">海上保安庁：角島灯台</a></li><li><a href="https://www.mlit.go.jp/sogoseisaku/region/infratourism/infralist/yamaguchi/index02.html">国土交通省：角島灯台と公園</a></li><li><a href="https://www.tokokai.org/tourlight/tourlight11/">燈光会：参観とアクセス</a></li><li><a href="/viewpoints">角島大橋の撮影スポットへ戻る</a></li></ul>
+  </section>
+</Base>

@@ -1,0 +1,18 @@
+---
+import practical from '../data/nearby-practical.json';
+import type { NearbySlug } from '../lib/nearby-practical';
+
+interface Props {
+  slug: NearbySlug;
+  mapLink: string;
+}
+
+const { slug, mapLink } = Astro.props;
+---
+<p class="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">
+  <strong class="text-ink">訪問時間の目安</strong> {practical[slug].hours}
+</p>
+<div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+  <a class="inline-flex rounded-full border border-deep/20 px-4 py-2 text-sm font-bold text-deep underline underline-offset-4" href={mapLink}>Google マップで場所を確認</a>
+  <a class="text-sm font-medium text-deep underline underline-offset-4" href="#visitor-reviews">評価と口コミ</a>
+</div>
