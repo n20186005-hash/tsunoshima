@@ -3,85 +3,213 @@
 
   const id = site.ga4;
   const choiceKey = 'tsunoshima:analytics-consent:v1';
-  const disableKey = `ga-disable-${id}` as const;
+  const vetoKey = 'tsunoshima:analytics-session-deny:v1';
+  const canonical = new URL(site.url);
+  const disableKey = 'ga-disable-' + id;
   const analyticsWindow = window as Window & {
-    [key: `ga-disable-${string}`]: boolean;
+    [key: string]: unknown;
     dataLayer?: IArguments[];
     gtag?: (...args: unknown[]) => void;
   };
   const settings = document.querySelector<HTMLElement>('[data-analytics-settings]');
   const status = settings?.querySelector<HTMLElement>('[data-analytics-status]');
-  const choices = settings?.querySelectorAll<HTMLButtonElement>('[data-analytics-choice]');
-  const isProductionSite = import.meta.env.PROD && window.location.origin === site.url;
+  const buttons = settings?.querySelectorAll<HTMLButtonElement>('[data-analytics-choice]');
+  const isProductionSite = import.meta.env.PROD && (
+    location.origin === canonical.origin || location.origin === 'https://www.' + canonical.hostname
+  );
+  const adDenied = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+  const allDenied = { ...adDenied, analytics_storage: 'denied' };
+  type Choice = 'allow' | 'deny' | null;
   let enabled = false;
   let started = false;
+  let memoryVeto = false;
+  let notice = '';
+  let channel: BroadcastChannel | undefined;
 
-  function readChoice() {
+  try {
+    if (isProductionSite) channel = new BroadcastChannel(choiceKey);
+  } catch {
+    // 通常の変更は storage イベントでも同期する。
+  }
+
+  function readChoice(): Choice {
     try {
-      return localStorage.getItem(choiceKey);
+      const value = localStorage.getItem(choiceKey);
+      return value === 'allow' || value === 'deny' ? value : null;
     } catch {
       return null;
     }
   }
 
-  function clearAnalyticsCookies() {
-    const hostname = window.location.hostname;
-    for (const name of ['_ga', `_ga_${id.slice(2)}`]) {
-      const expiry = `${name}=; Max-Age=0; Path=/`;
-      document.cookie = expiry;
-      document.cookie = `${expiry}; Domain=${hostname}`;
+  function hasSessionVeto() {
+    try {
+      return sessionStorage.getItem(vetoKey) === 'deny';
+    } catch {
+      return true;
     }
   }
 
-  function setChoice(choice: string | null) {
-    enabled = choice === 'allow';
-    if (status) {
-      status.textContent = enabled ? 'アクセス解析を許可しています。'
-        : choice === 'deny' ? 'アクセス解析を拒否しています。' : 'アクセス解析は停止中です。';
+  function setSessionVeto(block: boolean) {
+    try {
+      if (block) sessionStorage.setItem(vetoKey, 'deny');
+      else if (sessionStorage.getItem(vetoKey) !== null) sessionStorage.removeItem(vetoKey);
+      return sessionStorage.getItem(vetoKey) === (block ? 'deny' : null);
+    } catch {
+      return false;
     }
-    choices?.forEach((button) => {
+  }
+
+  function show(choice: Choice) {
+    if (status) {
+      status.textContent = !isProductionSite ? 'プレビューではアクセス解析を行いません。' : notice || (choice === 'allow' ? 'アクセス解析を許可しています。'
+        : choice === 'deny' ? 'アクセス解析を拒否しています。' : 'アクセス解析は停止中です。');
+    }
+    buttons?.forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.analyticsChoice === choice));
     });
+  }
 
-    if (!isProductionSite) return;
-    analyticsWindow[disableKey] = !enabled;
-    if (!enabled) {
-      clearAnalyticsCookies();
-      return;
+  function clearAnalyticsCookies() {
+    for (const name of ['_ga', '_ga_' + id.slice(2)]) {
+      const expiry = name + '=; Max-Age=0; Path=/; Secure';
+      const domains = new Set(['', location.hostname, canonical.hostname]);
+      for (const domain of domains) {
+        try {
+          document.cookie = domain ? expiry + '; Domain=' + domain : expiry;
+        } catch {
+          // Cookie への書き込みが制限されていても、解析の停止は維持する。
+        }
+      }
     }
+  }
+
+  function queue(..._args: unknown[]) {
+    (analyticsWindow.dataLayer ??= []).push(arguments);
+  }
+
+  function stopAnalytics() {
+    if (isProductionSite) {
+      analyticsWindow[disableKey] = true;
+      if (started && enabled) queue('consent', 'update', allDenied);
+      clearAnalyticsCookies();
+    }
+    enabled = false;
+  }
+
+  function startAnalytics() {
+    if (!isProductionSite || enabled) return;
+    if (!started) queue('consent', 'default', allDenied);
+    queue('consent', 'update', { ...adDenied, analytics_storage: 'granted' });
+    analyticsWindow[disableKey] = false;
+    enabled = true;
     if (started) return;
     started = true;
-
-    analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
-    analyticsWindow.gtag = function () {
-      analyticsWindow.dataLayer?.push(arguments);
-    };
-    analyticsWindow.gtag('js', new Date());
-    analyticsWindow.gtag('config', id, { anonymize_ip: true });
-    if (document.getElementById('blue-title')) analyticsWindow.gtag('event', 'weather_card_view');
+    analyticsWindow.gtag = (...args) => { if (enabled) queue(...args); };
+    queue('js', new Date());
+    queue('config', id, {
+      anonymize_ip: true,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+    if (document.getElementById('blue-title')) queue('event', 'weather_card_view');
 
     const tag = document.createElement('script');
     tag.async = true;
-    tag.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
     document.head.append(tag);
   }
 
-  setChoice(readChoice());
-  if (settings) settings.hidden = false;
-  choices?.forEach((button) => {
-    button.addEventListener('click', () => {
-      const choice = button.dataset.analyticsChoice || null;
-      if (!choice) return;
+  function reconcile() {
+    const choice = readChoice();
+    if (choice === 'allow' && !memoryVeto && !hasSessionVeto()) {
+      startAnalytics();
+      show('allow');
+    } else {
+      stopAnalytics();
+      show(choice === 'deny' || memoryVeto || hasSessionVeto() ? 'deny' : null);
+    }
+  }
+
+  function showVetoFailure(sessionSaved: boolean) {
+    notice = sessionSaved
+      ? 'このタブのアクセス解析を停止しました。拒否設定を保存できなかったため、別のタブやウィンドウでは以前の設定が残る場合があります。'
+      : '現在のページのアクセス解析を停止しました。拒否設定を保存できなかったため、ページを再読み込みすると以前の設定に戻る場合があります。';
+  }
+
+  function withdraw() {
+    stopAnalytics();
+    memoryVeto = true;
+    const sessionSaved = setSessionVeto(true);
+    let saved = false;
+    try {
+      localStorage.setItem(choiceKey, 'deny');
+      saved = localStorage.getItem(choiceKey) === 'deny';
+    } catch {
+      // 下の削除で、保存されていた許可を取り消せる場合がある。
+    }
+    if (!saved) {
       try {
-        localStorage.setItem(choiceKey, choice);
+        localStorage.removeItem(choiceKey);
+        saved = localStorage.getItem(choiceKey) === null;
       } catch {
-        // 保存できないときは、このページでの選択だけを反映する。
+        // セッション内と現在のページでは拒否を維持する。
       }
-      setChoice(choice);
+    }
+    if (saved) {
+      setSessionVeto(false);
+      memoryVeto = false;
+      notice = '';
+    } else {
+      showVetoFailure(sessionSaved);
+      try {
+        channel?.postMessage('withdraw');
+      } catch {
+        // 現在のページの停止は、他のタブへの通知に依存しない。
+      }
+    }
+    show('deny');
+  }
+
+  function grant() {
+    try {
+      localStorage.setItem(choiceKey, 'allow');
+      if (localStorage.getItem(choiceKey) === 'allow' && setSessionVeto(false)) {
+        memoryVeto = false;
+        notice = '';
+        reconcile();
+        return;
+      }
+    } catch {
+      // 保存を確認できない許可では解析を開始しない。
+    }
+    stopAnalytics();
+    memoryVeto = true;
+    notice = setSessionVeto(true)
+      ? '許可設定を保存できなかったため、このタブのアクセス解析は停止中です。'
+      : '許可設定を確認できなかったため、現在のページのアクセス解析は停止中です。再読み込みすると以前の設定に戻る場合があります。';
+    show(null);
+  }
+
+  reconcile();
+  if (settings) settings.hidden = false;
+  buttons?.forEach((button) => {
+    button.addEventListener('click', () => {
+      if (button.dataset.analyticsChoice === 'allow') grant();
+      else withdraw();
     });
   });
   window.addEventListener('storage', (event) => {
-    if (event.key === choiceKey || event.key === null) setChoice(readChoice());
+    if (event.key === choiceKey || event.key === null) {
+      reconcile();
+    }
+  });
+  window.addEventListener('pageshow', reconcile);
+  channel?.addEventListener('message', (event) => {
+    if (event.data !== 'withdraw') return;
+    stopAnalytics();
+    memoryVeto = true;
+    showVetoFailure(setSessionVeto(true));
+    show('deny');
   });
 
   document.addEventListener('click', (event) => {
@@ -95,7 +223,6 @@
     } catch {
       // パラメーターが不正でも、イベント名は送信できる。
     }
-    if (isProductionSite) analyticsWindow.gtag?.('event', name, params);
-    if (import.meta.env.DEV) console.debug('[gtag:dev]', 'event', name, params);
+    analyticsWindow.gtag?.('event', name, params);
   });
 </script>
