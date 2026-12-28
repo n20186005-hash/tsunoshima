@@ -2,7 +2,9 @@
   import { site } from '../data/site';
 
   const id = site.ga4;
-  const choiceKey = 'tsunoshima:analytics-consent:v1';
+  const choiceKey = 'tsunoshima:analytics-consent:v2';
+  const grantPrefix = 'granted:';
+  const grantPattern = /^granted:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
   const vetoKey = 'tsunoshima:analytics-session-deny:v1';
   const canonical = new URL(site.url);
   const disableKey = 'ga-disable-' + id;
@@ -35,7 +37,8 @@
   function readChoice(): Choice {
     try {
       const value = localStorage.getItem(choiceKey);
-      return value === 'allow' || value === 'deny' ? value : null;
+      if (value === 'deny') return 'deny';
+      return value && grantPattern.test(value) ? 'allow' : null;
     } catch {
       return null;
     }
@@ -172,12 +175,15 @@
 
   function grant() {
     try {
-      localStorage.setItem(choiceKey, 'allow');
-      if (localStorage.getItem(choiceKey) === 'allow' && setSessionVeto(false)) {
-        memoryVeto = false;
-        notice = '';
-        reconcile();
-        return;
+      if (setSessionVeto(false)) {
+        const grant = grantPrefix + crypto.randomUUID();
+        localStorage.setItem(choiceKey, grant);
+        if (localStorage.getItem(choiceKey) === grant) {
+          memoryVeto = false;
+          notice = '';
+          reconcile();
+          return;
+        }
       }
     } catch {
       // 保存を確認できない許可では解析を開始しない。
