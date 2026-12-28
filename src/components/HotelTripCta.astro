@@ -1,0 +1,28 @@
+---
+interface Props {
+  context: 'access' | 'guide';
+}
+
+const { context } = Astro.props;
+const hotelUrl = 'https://us.trip.com/hotels/shimonoseki-hotel-detail-1655457/hotel-nishi-nagato-resort/?Allianceid=7974128&SID=339317756&trip_sub1=&trip_sub3=D22817153';
+---
+
+<p class="text-sm leading-relaxed text-ink">
+  <strong class="font-bold">ホテル西長門リゾート</strong>
+  {context === 'access'
+    ? 'は角島大橋の本州側にある宿です。バス停から宿までの道順は、ご予約前に宿へご確認ください。'
+    : 'は角島大橋の本州側（下関市豊北町大字神田2045）にある宿です。早朝や夕方に橋を撮影するなら、近くに泊まる選択肢の一つです。'}
+</p>
+<a
+  href={hotelUrl}
+  rel="sponsored"
+  aria-label="ホテル西長門リゾートの空室・料金をTrip.comで見る"
+  aria-describedby={`hotel-disclosure-${context}`}
+  class="mt-3 inline-flex min-h-16 w-full max-w-full items-center justify-center rounded-2xl bg-deep px-4 py-3 text-center text-[18px] leading-snug font-bold text-white transition-colors hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep sm:w-auto sm:min-w-[280px]"
+>
+  空室・料金をTrip.comで見る
+</a>
+<p id={`hotel-disclosure-${context}`} class="mt-2 text-xs leading-relaxed text-ink-soft">
+  広告・アフィリエイトリンクです。リンク経由の予約により当サイトが紹介料を受け取る場合があります。
+  展望台の見学は無料で、宿泊予約は不要です。
+</p>

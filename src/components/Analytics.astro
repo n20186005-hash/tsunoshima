@@ -1,47 +1,101 @@
----
-import { site } from '../data/site';
-const id = site.ga4;
----
-{
-  import.meta.env.PROD && (
-    <>
-      <script
-        is:inline
-        src={`https://www.googletagmanager.com/gtag/js?id=${id}`}
-        async
-      />
-      <script is:inline define:vars={{ id }}>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() {
-          dataLayer.push(arguments);
-        }
-        window.gtag = gtag;
-        gtag('js', new Date());
-        gtag('config', id, { anonymize_ip: true });
-      </script>
-    </>
-  )
-}
-{
-  !import.meta.env.PROD && (
-    <script is:inline>
-      // 開発時はGA4を送らず、コンソールに出す
-      window.gtag = function () {
-        console.debug('[gtag:dev]', ...arguments);
-      };
-    </script>
-  )
-}
 <script>
-  // データ属性でイベントを宣言的に送る： data-ga="event_name" data-ga-params='{"k":"v"}'
-  document.addEventListener('click', (e) => {
-    const el = (e.target as HTMLElement)?.closest?.('[data-ga]') as HTMLElement | null;
-    if (!el) return;
-    const name = el.dataset.ga!;
+  import { site } from '../data/site';
+
+  const id = site.ga4;
+  const choiceKey = 'tsunoshima:analytics-consent:v1';
+  const disableKey = `ga-disable-${id}` as const;
+  const analyticsWindow = window as Window & {
+    [key: `ga-disable-${string}`]: boolean;
+    dataLayer?: IArguments[];
+    gtag?: (...args: unknown[]) => void;
+  };
+  const settings = document.querySelector<HTMLElement>('[data-analytics-settings]');
+  const status = settings?.querySelector<HTMLElement>('[data-analytics-status]');
+  const choices = settings?.querySelectorAll<HTMLButtonElement>('[data-analytics-choice]');
+  const isProductionSite = import.meta.env.PROD && window.location.origin === site.url;
+  let enabled = false;
+  let started = false;
+
+  function readChoice() {
+    try {
+      return localStorage.getItem(choiceKey);
+    } catch {
+      return null;
+    }
+  }
+
+  function clearAnalyticsCookies() {
+    const hostname = window.location.hostname;
+    for (const name of ['_ga', `_ga_${id.slice(2)}`]) {
+      const expiry = `${name}=; Max-Age=0; Path=/`;
+      document.cookie = expiry;
+      document.cookie = `${expiry}; Domain=${hostname}`;
+    }
+  }
+
+  function setChoice(choice: string | null) {
+    enabled = choice === 'allow';
+    if (status) {
+      status.textContent = enabled ? 'アクセス解析を許可しています。'
+        : choice === 'deny' ? 'アクセス解析を拒否しています。' : 'アクセス解析は停止中です。';
+    }
+    choices?.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.analyticsChoice === choice));
+    });
+
+    if (!isProductionSite) return;
+    analyticsWindow[disableKey] = !enabled;
+    if (!enabled) {
+      clearAnalyticsCookies();
+      return;
+    }
+    if (started) return;
+    started = true;
+
+    analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
+    analyticsWindow.gtag = function () {
+      analyticsWindow.dataLayer?.push(arguments);
+    };
+    analyticsWindow.gtag('js', new Date());
+    analyticsWindow.gtag('config', id, { anonymize_ip: true });
+    if (document.getElementById('blue-title')) analyticsWindow.gtag('event', 'weather_card_view');
+
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+    document.head.append(tag);
+  }
+
+  setChoice(readChoice());
+  if (settings) settings.hidden = false;
+  choices?.forEach((button) => {
+    button.addEventListener('click', () => {
+      const choice = button.dataset.analyticsChoice || null;
+      if (!choice) return;
+      try {
+        localStorage.setItem(choiceKey, choice);
+      } catch {
+        // 保存できないときは、このページでの選択だけを反映する。
+      }
+      setChoice(choice);
+    });
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key === choiceKey || event.key === null) setChoice(readChoice());
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!enabled) return;
+    const link = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-ga]');
+    const name = link?.dataset.ga;
+    if (!link || !name) return;
     let params = {};
     try {
-      params = el.dataset.gaParams ? JSON.parse(el.dataset.gaParams) : {};
-    } catch {}
-    (window as any).gtag?.('event', name, params);
+      params = JSON.parse(link.dataset.gaParams || '{}');
+    } catch {
+      // パラメーターが不正でも、イベント名は送信できる。
+    }
+    if (isProductionSite) analyticsWindow.gtag?.('event', name, params);
+    if (import.meta.env.DEV) console.debug('[gtag:dev]', 'event', name, params);
   });
 </script>

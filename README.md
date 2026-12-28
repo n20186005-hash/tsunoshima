@@ -7,7 +7,7 @@
 - **Astro 5**（静的出力）＋ **Tailwind CSS 4**（`@tailwindcss/vite`）＋ **TypeScript**
 - フォントはセルフホスト（`@fontsource`、日本語＋ラテンのサブセットのみ）
 - データベース・ログイン・CMS なし。コンテンツは `src/data/` の型付き TS で管理
-- GA4：`G-HXM22WWPKP`（本番ビルドでのみ読み込み）
+- GA4：`G-HXM22WWPKP`（本番ドメインでアクセス解析を許可した場合に読み込み。設定はフッターから変更可能）
 - デプロイ想定：Cloudflare Workers 静的アセット（`wrangler.jsonc`）
 
 ## 開発
@@ -37,8 +37,7 @@ pnpm preview            # ビルド結果をローカル確認
 
 - **俯瞰イメージ図（自作SVG）**：似た名前の4スポットの位置関係を最初に整理
 - **写真スイッチャー**：地図上の点をタップすると、その場所からの眺めに切替
-- **今日の角島ブルー**：Open-Meteo（APIキー不要）から当日の天気を取得し、
-  海の色の見えやすさを 0〜100 の参考指数と時間帯提案に変換
+- **角島ブルーと天気**：海の色の見え方を紹介し、気象庁の山口県の天気予報・沿岸波浪予想図に案内
 - **プランビルダー**：立ち寄り先を選ぶと滞在時間を集計。LocalStorage と URL パラメータに保存、
   Canvas でシェアカード（1:1／4:5／9:16）を生成
 - **GA4 イベント**：`hero_navigation_click` / `parking_navigation_click` / `photo_spot_switch` /

@@ -321,15 +321,9 @@ import { attractions, categoryLabel } from '../data/attractions';
         month: 'long',
         day: 'numeric',
       });
-      const blue = (window as any).__tsunoBlue;
       ctx.font = '500 30px "Zen Kaku Gothic New", sans-serif';
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      let y = H - 140;
-      ctx.fillText(`${date} ・ ${sel.length}スポットを計画`, pad, y);
-      if (typeof blue === 'number') {
-        y += 46;
-        ctx.fillText(`角島ブルー指数  ${blue} / 100`, pad, y);
-      }
+      ctx.fillText(`${date} ・ ${sel.length}スポットを計画`, pad, H - 140);
 
       // 下の細い橋ライン
       ctx.strokeStyle = '#42b9c5';
