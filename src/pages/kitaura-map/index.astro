@@ -1,0 +1,150 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const title = '角島・北浦の観光マップ｜目的で選ぶ5つのドライブ';
+const description = '角島の海辺、豊北の親子旅、長門の歴史、豊浦の自然、油谷の棚田。地図で行き先を選び、15か所の移動と滞在の目安、雨の日の切り上げ方を確かめましょう。';
+const routes = [
+  {
+    id:'A', color:'#80416c', theme:'歴史', area:'湯本から仙崎へ', time:'4〜5時間',
+    lead:'寺の石橋、温泉街の川、港町の本屋。建物や文学が好きなら、音信川の上流側から海へ向かいましょう。',
+    tip:'記念館の最終入館から逆算し、遅い出発なら入浴を省きます。宿で昼食と入浴を組み合わせるなら、日帰りの予約条件を先に宿へ。',
+    stops:[
+      ['taineiji','大寧寺','朝の出発地','35〜50分','朝は盤石橋から境内へ。通常の参拝を想定し、法要中は堂内の見学や撮影を控えます。','https://nanavi.jp/sightseeing/taineiji/',192,205],
+      ['nagato-yumoto-onsen','長門湯本温泉','車で5〜10分','45〜60分','午前は川沿いの道を歩き、橋の上から両岸の町並みを見比べます。散策は自由。日帰り湯は別料金で、受付時間も施設ごとに異なります。','13478',225,176],
+      ['kaneko-misuzu-museum','金子みすゞ記念館','車で20〜35分','45〜60分','昼食後は仙崎の金子文英堂から有料展示へ。詩を一つ選び、復元された店先と作品に描かれた町を重ねてみてください。年末年始は短縮開館に注意。','13656',249,110]
+    ]
+  },
+  {
+    id:'B', color:'#176249', theme:'自然', area:'川棚から豊田へ', time:'4〜5時間',
+    lead:'花に集まる虫、一本の大木、川で育つホタル。屋外で見つけた生き物の名前を、午後の展示で調べたい人向きです。',
+    tip:'豊浦の公園は水曜と年末年始の休園に注意。雨なら最初の二か所を省いて豊田へ。夜のホタル観賞や観察会は別の予定として、開催日と申込方法を館に確認します。',
+    stops:[
+      ['toyoura-flower-park','リフレッシュパーク豊浦','朝の出発地','45〜60分','朝の園路で花の種類と訪れる虫を観察。入園は有料。秋はコスモスの開花情報を見てから出かけましょう。','10703',84,361],
+      ['kawatana-camphor','川棚のクスの森','車で10〜20分','15〜25分','昼前に保護柵の外から幹と枝の伸び方をたどります。立ち見のための予約は不要。樹勢が変化しているので、昔の写真と比べてみましょう。','10702',126,332],
+      ['toyota-firefly-museum','豊田ホタルの里ミュージアム','車で25〜45分','60〜90分','午後は有料の常設展示へ。成虫が光る季節以外にも、幼虫がどんな水辺で育つかを学べます。閉館前に一時間は残しましょう。','11048',176,293]
+    ]
+  },
+  {
+    id:'C', color:'#075d86', theme:'海岸', area:'二見から角島へ', time:'3〜4時間',
+    lead:'国道191号を北へ。岩の間を通る波、長い砂浜、橋の先の浅瀬を比べる、泳がない日の海岸巡りです。',
+    tip:'夏に泳ぐなら浜は一つに絞り、開設期間と遊泳の可否を当日確認。海の家や更衣室の営業は浜ごとに違います。高波の日は海岸を外し、Dの博物館を起点にします。',
+    stops:[
+      ['futami-rocks','二見夫婦岩','朝の出発地','10〜20分','朝は陸から二つの岩の間隔を眺めます。見学の予約は不要。国道の路肩には止めず、安全に駐車できなければ通過します。','10840',41,284],
+      ['doi-beach','土井ヶ浜海岸','車で10〜20分','30〜45分','午前は砂浜の端まで歩かず、戻る時間を決めて波打ち際から離れた場所を散策。夏は駐車料金や施設利用料を入口で確認します。','10868',39,218],
+      ['cobalt-blue-beach','コバルトブルービーチ','車で20〜35分','25〜40分','昼前後に橋を渡って「学校横」方面へ。大浜とは別の浜です。遊泳や設備利用の料金は現地で確認し、閉鎖時は浜に入りません。','15926',57,120]
+    ]
+  },
+  {
+    id:'D', color:'#984121', theme:'親子', area:'土井ヶ浜から灯台へ', time:'4〜5時間',
+    lead:'子どもと「昔の人は海をどう使ったのかな」と考える旅。展示を見て、昼食を挟み、最後に船を導く灯台を下から見上げます。',
+    tip:'昼食が長引いたら灯台の階段は省きます。団体見学や介助が必要な場合は出発前に施設へ相談を。橋が通行止めなら道の駅で折り返します。',
+    stops:[
+      ['doi-anthropology-museum','土井ヶ浜遺跡・人類学ミュージアム','朝の出発地','45〜60分','午前の有料展示で弥生時代の暮らしを探ります。人骨の展示が苦手な子には内容を先に伝え、スロープや多目的トイレの位置も受付で確認。','https://www.doigahama.jp/site/doigahama/6570.html',85,222],
+      ['houhoku-roadside-station','道の駅 北浦街道 豊北','車で5〜15分','50〜75分','昼の混雑前に食事とトイレ休憩。休憩だけなら予約不要です。レストランが混んでいたら売店の品を選び、食事のできる場所へ。','https://michinoeki-houhoku.jp/about/',90,171],
+      ['lighthouse','角島灯台','車で20〜35分','30〜50分','午後は島の西端へ。塔内は階段で、参観寄付金の対象は中学生以上です。風が強い日や幼児連れなら外観を楽しみ、参観の可否は燈光会で確認します。','https://www.tokokai.org/tourlight/tourlight11/',20,117]
+    ]
+  },
+  {
+    id:'E', color:'#775615', theme:'里山', area:'川尻岬から千畳敷へ', time:'4〜5時間',
+    lead:'向津具半島の先から東へ。海に張り出す岬、斜面の田んぼ、高台の草原を移動しながら、海と集落の高低差を眺めます。',
+    tip:'棚田の水鏡が目当てなら、県が紹介する5月中旬〜6月上旬が目安。水張りは農作業次第です。バスの乗り入れはできないため、運転しない人は帰りも含めタクシーを手配しましょう。',
+    stops:[
+      ['kawajiri-cape','川尻岬','朝の出発地','30〜45分','午前は駐車場で料金を確認して徒歩で公園へ。園内への車両乗り入れはできません。岩場に下りず、風が強まれば引き返します。','https://nanavi.jp/sightseeing/kawashirimisaki/',113,41],
+      ['higashiushirobata-terraces','東後畑棚田','車で25〜40分','20〜30分','昼前に見学できる場所から田の曲線をたどります。農地は見学施設ではありません。畦に入らず、農道での駐停車も避けます。','13663',153,77],
+      ['nagato-senjojiki','千畳敷','車で15〜30分','35〜55分','午後の明るいうちに草原から半島を振り返ります。展望散策のみを想定。キャンプは別途、受付と利用条件を確認しましょう。','13373',195,63]
+    ]
+  }
+] as const;
+const faq = [
+  ['橋を渡らずに楽しめるのは？','A・B・Eは全区間が本州側です。橋の規制が出ている日は岬や高台も風を受けやすいので、開館を確認してBの屋内展示へ。'],
+  ['車がなくても三か所を回れますか？','表の時間は車向けです。徒歩中心ならJR長門湯本駅から大寧寺へ約15分。温泉街までの散策に絞り、仙崎へは接続を確認できた日だけ足を延ばします。'],
+  ['ベビーカーで灯台に上れますか？','塔内は階段です。家族で一緒に動くなら外観までにして、スロープのある土井ヶ浜の展示に時間を回しましょう。'],
+  ['土井ヶ浜の海岸と博物館は同じ入口ですか？','目的地を別々に登録してください。バスの場合も海岸は「岡林」、博物館は「土井ヶ浜」が目印。両方に立ち寄るなら浜での着替えの時間を加えます。']
+];
+const official = (url:string) => url.startsWith('https:') ? url : 'https://yamaguchi-tourism.jp/spot/detail_' + url + '.html';
+---
+<Base title={title} description={description} breadcrumbs={[{name:'ホーム',path:'/'},{name:'周辺めぐり',path:'/nearby/'},{name:'観光マップ',path:'/kitaura-map/'}]}>
+  <article class="atlas">
+    <header>
+      <p class="tag">山口県　下関市・長門市</p>
+      <h1>{title}</h1>
+      <p>橋の先で砂浜を歩くなら海岸線、子どもと灯台を目指すなら親子旅。橋を渡らずに過ごす日は、長門の歴史、豊浦の自然、油谷の里山から選べます。まず一つの地域に絞ると、海沿いの道を何度も往復せずに済みます。</p>
+    </header>
+    <div class="spread" id="map">
+      <figure>
+        <svg viewBox="0 0 280 400" role="img" aria-labelledby="coast-title coast-desc" width="280" height="400">
+          <title id="coast-title">角島と北浦の五つのドライブ</title>
+          <desc id="coast-desc">北が上。西の角島へはCとD、南の豊浦から内陸へはB、北の油谷はE、東の長門はA。番号は下の訪問順に対応します。</desc>
+          <rect width="280" height="400" fill="#d8f0f2"/>
+          <path fill="#faf6e7" stroke="#8bbcb7" d="M0 400L0 367Q42 350 19 309L26 274L14 248Q28 237 23 201L71 163L75 141L112 115L123 94L94 58L104 20L133 37L162 58L204 43L223 98L261 83L280 105V400Z"/>
+          <path fill="#faf6e7" stroke="#8bbcb7" d="M4 125L8 100L30 96L44 106L64 101L70 132L29 128Z"/>
+          <g fill="none" stroke="#c4d6b3" stroke-width="2">
+            <path d="M110 258q35-55 70 0t85-18M111 269q37-54 70 0t84-18M181 375q20-55 85-51M181 387q20-55 85-51"/>
+          </g>
+          <path stroke="#a9b4ad" stroke-width="8" d="M59 127L83 155"/>
+          <g fill="#203e48" font-size="15">
+            <text x="18" y="39">↑ 北</text><text x="15" y="78">角島</text>
+            <text x="137" y="114">油谷</text><text x="196" y="142">長門</text>
+            <text x="109" y="196">豊北</text><text x="201" y="306">豊田</text>
+            <text x="27" y="366">豊浦</text>
+          </g>
+          {routes.map(({stops,color,id}) => <polyline points={id==='C'?'41,284 39,218 77,156 57,120':id==='D'?'85,222 90,171 83,151 63,132 20,117':stops.map(s=>s[6]+','+s[7]).join(' ')} stroke={color} stroke-width="3" stroke-dasharray="5 4" fill="none"/>)}
+          {routes.map(({stops,color,id}) => stops.map((s,i) => (
+            <g transform={'translate('+s[6]+' '+s[7]+')'}>
+              <circle r="15" fill={color} stroke="white" stroke-width="2"/>
+              <text fill="white" text-anchor="middle" y="5" font-size="15" font-weight="700">{id}{i+1}</text>
+            </g>
+          )))}
+        </svg>
+        <figcaption>北が上の概略図。道の曲がり方や距離は省略しています。番号順に各地点の詳しい地図を開けます。</figcaption>
+      </figure>
+      <nav aria-label="テーマから選ぶ">
+        {routes.map(r=><a href={'#route-'+r.id} style={{'--line':r.color}}><b>{r.id}　{r.theme}　/　{r.time}</b><br/>{r.area} ↓</a>)}
+      </nav>
+    </div>
+    <p>所要時間は最初の地点から最後の地点まで、駐車や食事休憩も含めた計画の目安です。区間は車移動に見込んでおく時間です。出発地からの往復や夏の橋の渋滞は別に確保し、当日は道路案内を優先してください。</p>
+    <p><a href="/model-course/">時間で選ぶコースと半日プラン作り</a>　<a href="/access/">橋までの交通と駐車場</a></p>
+    {routes.map(r=><section id={'route-'+r.id} style={{'--line':r.color}}>
+      <p class="tag">{r.id}　{r.theme}　/　{r.time}</p>
+      <h2>{r.area}</h2><p>{r.lead}</p>
+      <ol>
+        {r.stops.map(([slug,name,move,stay,note,url],i)=><li>
+          <h3><span>{r.id}{i+1}</span> <a href={'/nearby/'+slug+'/'}>{name}</a></h3>
+          <b>{move}　/　滞在{stay}</b><p>{note}</p>
+          <a href={official(url)}>{name}の公式案内 ↗</a>
+        </li>)}
+      </ol>
+      <aside>{r.tip}</aside>
+      <a href="#map">地図に戻る ↑</a>
+    </section>)}
+    <section>
+      <h2>北浦を走る前に</h2>
+      <p>夏の週末は橋に向かう前に給油とトイレ休憩を。橋上では撮影のために停車せず、行き先は同乗者に設定してもらいましょう。運転中に地図を見直すときは駐車場へ。</p>
+      <p>2026年の案内をもとにしています。休館日、入場料、予約の要否は各施設の公式案内で再確認を。駐車用の小銭とカードを用意し、半島に入る前に地図と帰り道を端末に保存しておきます。</p>
+      <p>海外からの方は旅券、入国・運転に必要な書類、保険の連絡先を確認し、予約票の控えも携帯してください。通信プランと日本のAタイプのコンセントに合う充電器も用意を。寺では静かに参拝し、撮影禁止の表示を守ります。緊急時は<a href="https://www.japan.travel/en/plan/hotline/">警察110、救急・消防119</a>です。</p>
+    </section>
+    <section><h2>よくある質問</h2>
+      {faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}
+    </section>
+  </article>
+</Base>
+<style>
+  .atlas{max-width:48rem;margin:auto;padding:3rem 16px 5rem;line-height:1.9;color:#193841;overflow-wrap:anywhere;--line:#126477}
+  h1,h2{font-family:'Shippori Mincho',serif;font-size:clamp(1.6rem,4vw,2.25rem);line-height:1.5;font-weight:600;text-wrap:balance}
+  h3{font-size:1.2rem;font-weight:700;margin-bottom:.5rem}
+  p{margin:.8rem 0} a{color:#075c72;text-decoration:underline;text-underline-offset:.22em}
+  .tag,b{color:var(--line);font-weight:700}
+  .spread{display:grid;gap:1.5rem;margin:2rem auto;align-items:center;scroll-margin-top:7rem}
+  svg{display:block;width:100%;max-width:350px;height:auto;border-radius:1rem;margin:auto}
+  figcaption{font-size:15px;margin-top:.6rem}
+  nav a{display:block;padding:.6rem 1rem;background:#fff;border-left:5px solid var(--line);margin:.5rem 0;text-decoration:none;border-radius:0 .7rem .7rem 0}
+  nav a:hover,aside{background:#e9f5f4}
+  section{border-top:3px solid var(--line);margin-top:3rem;padding-top:1rem;scroll-margin-top:6rem}
+  li,details{border-top:1px solid #ccd9d8;padding:1.25rem 0}
+  span{display:inline-block;background:var(--line);color:white;border-radius:50%;width:2.25rem;text-align:center;font-size:1rem;line-height:2.25rem}
+  aside{padding:1rem;border-radius:.75rem;margin-bottom:1rem}
+  summary{font-weight:700;cursor:pointer}
+  :is(a,summary):focus-visible{outline:3px solid #a34427;outline-offset:4px}
+  @media(min-width:680px){.spread{grid-template-columns:1fr 1fr}}
+</style>
+
